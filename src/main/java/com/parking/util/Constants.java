@@ -6,8 +6,10 @@ package com.parking.util;
 public class Constants {
 
     // Pricing Constants
-    public static final double CAR_HOURLY_RATE = 50.00;
-    public static final double BIKE_HOURLY_RATE = 20.00;
+    public static final double CAR_HOURLY_RATE = 50.00;  // ₹50 per hour for cars
+    public static final double BIKE_HOURLY_RATE = 30.00; // ₹30 per hour for bikes
+    public static final double CAR_MINIMUM_CHARGE = 50.00;  // Minimum charge for cars
+    public static final double BIKE_MINIMUM_CHARGE = 30.00; // Minimum charge for bikes
 
     // Parking Zones
     public static final int CAR_ZONE_TOTAL_SLOTS = 30;
@@ -55,6 +57,8 @@ public class Constants {
     public static final String VEHICLE_STATUS_PARKED = "PARKED";
     public static final String VEHICLE_STATUS_EXITED = "EXITED";
     public static final String VEHICLE_STATUS_LOST_TICKET = "LOST_TICKET_EXIT";
+    // Legacy name used in some service code
+    public static final String VEHICLE_STATUS_LOST_TICKET_EXIT = "LOST_TICKET_EXIT";
 
     public static final String RESERVATION_STATUS_ACTIVE = "ACTIVE";
     public static final String RESERVATION_STATUS_EXPIRED = "EXPIRED";

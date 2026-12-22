@@ -92,7 +92,7 @@ public class TransactionRepository {
      * Gets total amount for a given date
      */
     public double getTotalByDate(LocalDateTime date) throws SQLException {
-        String sql = "SELECT SUM(amount) as total FROM transactions WHERE DATE(transaction_date) = DATE(?) AND payment_status = 'COMPLETED'";
+        String sql = "SELECT COALESCE(SUM(amount), 0.0) as total FROM transactions WHERE DATE(transaction_date) = DATE(?) AND payment_status = 'COMPLETED'";
         try (Connection conn = dbConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setTimestamp(1, Timestamp.valueOf(date));

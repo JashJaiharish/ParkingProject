@@ -93,13 +93,14 @@ public class UserRepository {
      * Updates a user
      */
     public boolean update(User user) throws SQLException {
-        String sql = "UPDATE users SET username = ?, password_hash = ?, role = ? WHERE user_id = ?";
+        String sql = "UPDATE users SET username = ?, password_hash = ?, role = ?, must_change_password = ? WHERE user_id = ?";
         try (Connection conn = dbConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, user.getUsername());
             stmt.setString(2, user.getPasswordHash());
             stmt.setString(3, user.getRole());
-            stmt.setInt(4, user.getUserId());
+            stmt.setBoolean(4, user.isMustChangePassword());
+            stmt.setInt(5, user.getUserId());
 
             return stmt.executeUpdate() > 0;
         }
@@ -126,6 +127,17 @@ public class UserRepository {
         user.setUsername(rs.getString("username"));
         user.setPasswordHash(rs.getString("password_hash"));
         user.setRole(rs.getString("role"));
+
+        // must_change_password may not exist in older DBs; handle safely
+        try {
+            boolean mustChange = false;
+            try {
+                mustChange = rs.getBoolean("must_change_password");
+            } catch (SQLException ignored) {
+            }
+            user.setMustChangePassword(mustChange);
+        } catch (Exception ignored) {
+        }
 
         Timestamp createdAt = rs.getTimestamp("created_at");
         if (createdAt != null) {

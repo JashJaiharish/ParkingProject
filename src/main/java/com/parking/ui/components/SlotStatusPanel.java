@@ -24,7 +24,15 @@ public class SlotStatusPanel extends JPanel {
         this.slotService = new SlotService();
         this.slotButtons = new HashMap<>();
         initializeUI();
-        updateSlots();
+        try {
+            updateSlots();
+        } catch (SQLException ex) {
+            // Show placeholder error label on failure to load slots initially
+            removeAll();
+            JLabel errorLabel = new JLabel("Error loading slots: " + ex.getMessage());
+            errorLabel.setForeground(Color.RED);
+            add(errorLabel);
+        }
     }
 
     /**

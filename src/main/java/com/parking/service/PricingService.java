@@ -51,6 +51,13 @@ public class PricingService {
         // Calculate fee: (duration in minutes / 60) * hourly rate
         double fee = (durationMinutes / 60.0) * hourlyRate;
 
+        // Apply minimum charges based on vehicle type
+        if (vehicleType.equals("CAR")) {
+            fee = Math.max(fee, Constants.CAR_MINIMUM_CHARGE);
+        } else if (vehicleType.equals("BIKE")) {
+            fee = Math.max(fee, Constants.BIKE_MINIMUM_CHARGE);
+        }
+
         // Round up to nearest 50 paise (0.50)
         fee = roundToNearest(fee, Constants.FEE_ROUNDING_PRECISION);
 

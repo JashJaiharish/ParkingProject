@@ -11,6 +11,7 @@ public class User {
     private String passwordHash;
     private String role;  // ADMIN or ATTENDANT
     private LocalDateTime createdAt;
+    private boolean mustChangePassword;
 
     // Constructors
     public User() {
@@ -69,6 +70,14 @@ public class User {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
     }
 
     @Override

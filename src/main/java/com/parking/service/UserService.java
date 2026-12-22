@@ -96,7 +96,50 @@ public class UserService {
 
         String passwordHash = PasswordHasher.hashPassword(newPassword);
         user.setPasswordHash(passwordHash);
+        // By default, regular updates do not force change-on-next-login
+        user.setMustChangePassword(false);
         return userRepository.update(user);
+    }
+
+    /**
+     * Updates a user's password and optionally marks mustChangePassword flag.
+     */
+    public boolean updatePassword(int userId, String newPassword, boolean mustChange) throws SQLException {
+        if (newPassword == null || newPassword.trim().isEmpty()) {
+            throw new IllegalArgumentException("Password cannot be empty");
+        }
+
+        User user = userRepository.findById(userId);
+        if (user == null) {
+            return false;
+        }
+
+        String passwordHash = PasswordHasher.hashPassword(newPassword);
+        user.setPasswordHash(passwordHash);
+        user.setMustChangePassword(mustChange);
+        return userRepository.update(user);
+    }
+
+    /**
+     * Admin-initiated reset: update password, force change on next login and record audit.
+     */
+    public boolean resetPasswordByAdmin(int userId, String newPassword, Integer adminUserId) throws SQLException {
+        boolean ok = updatePassword(userId, newPassword, true);
+        try {
+            if (ok) {
+                // record audit
+                com.parking.model.PasswordResetAudit audit = new com.parking.model.PasswordResetAudit();
+                audit.setUserId(userId);
+                audit.setAdminUserId(adminUserId);
+                audit.setNote("Admin reset password");
+                com.parking.repository.PasswordResetAuditRepository repo = new com.parking.repository.PasswordResetAuditRepository();
+                repo.insert(audit);
+            }
+        } catch (Exception ex) {
+            // Do not fail the operation if audit logging fails; log to stderr
+            System.err.println("Failed to record password reset audit: " + ex.getMessage());
+        }
+        return ok;
     }
 
     /**
